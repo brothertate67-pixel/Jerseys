@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jerseys Kit | Football & Cricket Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap');
+        
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        .glass-nav {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+        }
+
+        .jersey-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .jersey-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+
+        .active-tab {
+            background: #3b82f6 !important;
+            color: white !important;
+            box-shadow: 0 4px 14px 0 rgba(59, 130, 246, 0.39);
+            border-color: #3b82f6 !important;
+        }
+
+        .sport-btn {
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        .sport-btn.active {
+            color: #3b82f6;
+            opacity: 1 !important;
+        }
+        .sport-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            background: #3b82f6;
+            border-radius: 50%;
+        }
+
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+
+        #toast {
+            visibility: hidden;
+            min-width: 220px;
+            background-color: #10b981; 
+            color: #fff;
+            text-align: center;
+            border-radius: 12px;
+            padding: 14px;
+            position: fixed;
+            z-index: 1000;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            font-weight: 700;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+        #toast.show { visibility: visible; animation: fadein 0.4s, fadeout 0.4s 2.1s; }
+        @keyframes fadein { from { bottom: 0; opacity: 0; } to { bottom: 30px; opacity: 1; } }
+        @keyframes fadeout { from { bottom: 30px; opacity: 1; } to { bottom: 0; opacity: 0; } }
+
+        .modal-active { opacity: 1 !important; pointer-events: auto !important; }
+        .modal-active > div:last-child { transform: scale(1) !important; }
+        
+        .club-heading {
+            position: relative;
+            padding-left: 1rem;
+            margin-bottom: 2rem;
+            margin-top: 4rem;
+            font-size: 1.75rem;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .club-heading::before {
+            content: '';
+            width: 6px;
+            height: 32px;
+            background: #3b82f6;
+            border-radius: 4px;
+        }
+
+        .info-fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 100;
+            background: #3b82f6;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.5);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        .info-fab:hover {
+            transform: scale(1.1);
+            width: 140px;
+            border-radius: 30px;
+        }
+        .info-fab .info-text {
+            display: none;
+            font-size: 10px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-left: 8px;
+            white-space: nowrap;
+        }
+        .info-fab:hover .info-text { display: block; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in-up { animation: fadeInUp 0.5s ease forwards; }
+    </style>
+</head>
+<body class="min-h-screen pb-20 md:pb-0 text-slate-200">
+
+    <div id="toast">Code copied!</div>
+
+    <div class="info-fab" onclick="openInfoModal()">
+        <i class="fas fa-info text-white text-sm"></i>
+        <span class="info-text text-white">How to Order</span>
+    </div>
+
+    <nav class="glass-nav sticky top-0 z-50">
+        <div class="px-4 py-3">
+            <div class="max-w-7xl mx-auto flex justify-between items-center text-white">
+                <div class="flex items-center gap-2 cursor-pointer active:scale-95 transition-transform duration-150" onclick="resetApp()">
+                    <div class="bg-blue-600 p-2 rounded-lg shadow-lg">
+                        <i id="logo-icon" class="fas fa-futbol text-white text-xl transition-all duration-300"></i>
+                    </div>
+                    <h1 class="text-2xl font-black tracking-tighter uppercase hidden sm:block">JERSEYS<span class="text-blue-500 font-black">KIT</span></h1>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center bg-slate-800 border border-white/10 rounded-full px-4 py-1.5 focus-within:border-blue-500 transition-all w-32 sm:w-48">
+                        <i class="fas fa-search text-slate-400 text-sm"></i>
+                        <input type="text" id="search-input" oninput="handleSearch()" placeholder="Search..." class="bg-transparent border-none outline-none text-white text-sm w-full pl-2 placeholder-slate-500">
+                    </div>
+                    <div class="relative cursor-pointer transition-transform active:scale-90" onclick="toggleCart()">
+                        <i class="fas fa-shopping-bag text-xl text-white"></i>
+                        <span id="cart-count" class="absolute -top-2 -right-2 bg-blue-600 text-[10px] w-4 h-4 flex items-center justify-center rounded-full font-bold shadow-lg">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="border-t border-white/5 bg-slate-900/80 px-4 py-3">
+            <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div class="flex bg-slate-950 p-1 rounded-xl border border-white/10 w-full sm:w-auto justify-center">
+                    <button id="nav-football" onclick="switchSport('football')" class="sport-btn active flex items-center justify-center gap-2 px-6 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all w-1/2 sm:w-auto">
+                        <i class="fas fa-futbol"></i> Football
+                    </button>
+                    <button id="nav-cricket" onclick="switchSport('cricket')" class="sport-btn opacity-40 flex items-center justify-center gap-2 px-6 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all w-1/2 sm:w-auto">
+                        <i class="fas fa-baseball-ball"></i> Cricket
+                    </button>
+                </div>
+
+                <div class="flex gap-6 sm:gap-8 font-semibold overflow-x-auto hide-scrollbar w-full sm:w-auto justify-center px-2">
+                    <button onclick="resetApp()" class="hover:text-blue-400 transition-all text-xs uppercase tracking-widest whitespace-nowrap">Home</button>
+                    <button id="nav-primary-link" onclick="navigate('clubs')" class="hover:text-blue-400 transition-all text-xs uppercase tracking-widest whitespace-nowrap">Clubs</button>
+                    <button id="nav-secondary-link" onclick="navigate('nations')" class="hover:text-blue-400 transition-all text-xs uppercase tracking-widest whitespace-nowrap">Nations</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div id="league-nav" class="bg-slate-900 border-b border-white/5 py-3 hidden">
+        <div class="max-w-7xl mx-auto px-4">
+            <div id="league-scroll" class="flex gap-3 overflow-x-auto hide-scrollbar"></div>
+        </div>
+    </div>
+
+    <main class="max-w-7xl mx-auto px-4 py-12">
+        <div class="mb-10 text-white">
+            <h3 id="page-title" class="text-3xl font-black tracking-tight uppercase">Football Catalogue</h3>
+            <p id="page-desc" class="text-slate-500 mt-2 font-medium uppercase tracking-widest text-[10px]">Premium Quality Gear • ₹649 Flat Rate</p>
+        </div>
+        <div id="jersey-container" class="space-y-20"></div>
+    </main>
+
+    <div id="cart-sidebar" class="fixed inset-y-0 right-0 w-full max-w-md bg-slate-950 shadow-2xl z-[120] transform translate-x-full transition-transform duration-300 border-l border-white/10 flex flex-col">
+        <div class="p-6 border-b border-white/5 flex justify-between items-center text-white">
+            <h2 class="text-2xl font-black uppercase tracking-tighter">My <span class="text-blue-500">Bag</span></h2>
+            <button onclick="toggleCart()" class="text-slate-400 hover:text-white text-3xl">&times;</button>
+        </div>
+        <div id="cart-items" class="flex-grow overflow-y-auto p-6 space-y-4 text-white">
+            <p class="text-slate-500 text-center py-20 italic">Your bag is empty.</p>
+        </div>
+        <div id="cart-footer" class="border-t border-white/10 p-6 hidden bg-slate-900/50 text-white">
+            <div class="flex justify-between items-center mb-6">
+                <span class="uppercase text-xs font-black text-slate-400">Subtotal</span>
+                <span id="cart-total" class="text-2xl font-black">₹0</span>
+            </div>
+            <div class="bg-slate-900 rounded-xl p-4 border border-white/5 mb-6">
+                <p class="text-[9px] text-slate-500 font-black uppercase tracking-widest mb-2">Order Summary:</p>
+                <div id="combined-codes" class="text-[10px] font-mono text-blue-400 break-words leading-relaxed"></div>
+            </div>
+            <button onclick="copyOrderCodes()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-black py-4 rounded-xl transition-all active:scale-95 uppercase tracking-widest text-xs shadow-lg shadow-blue-500/20">
+                <i class="fas fa-copy mr-2"></i> Copy Order Codes
+            </button>
+        </div>
+    </div>
+
+    <div id="product-modal" class="fixed inset-0 z-[110] flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300 p-4">
+        <div class="absolute inset-0 bg-slate-950/90 backdrop-blur-sm" onclick="closeProductModal()"></div>
+        <div class="bg-slate-900 border border-white/10 rounded-3xl shadow-2xl relative z-10 w-full max-w-4xl max-h-[90vh] overflow-hidden transform scale-95 transition-all duration-300 text-white" id="product-modal-content">
+        </div>
+    </div>
+
+    <div id="info-modal" class="fixed inset-0 z-[130] flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300 p-4">
+        <div class="absolute inset-0 bg-slate-950/90 backdrop-blur-md" onclick="closeInfoModal()"></div>
+        <div class="bg-slate-900 border border-white/10 rounded-3xl shadow-2xl relative z-10 w-full max-w-lg overflow-hidden transform scale-95 transition-all duration-300 text-white p-8">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl font-black uppercase tracking-tighter italic">How to <span class="text-blue-500 underline">Order</span></h2>
+                <button onclick="closeInfoModal()" class="text-slate-500 hover:text-white transition-colors">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="space-y-6 mb-10">
+                <div class="flex gap-4">
+                    <div class="w-8 h-8 rounded-full bg-blue-600/20 text-blue-500 flex items-center justify-center font-black flex-shrink-0 border border-blue-500/30">1</div>
+                    <div>
+                        <p class="text-sm font-black uppercase tracking-widest">Select your gear</p>
+                        <p class="text-[11px] text-slate-500 font-medium leading-relaxed mt-1">Browse our catalogue, pick your favorite team, select your size, and add items to your bag.</p>
+                    </div>
+                </div>
+                <div class="flex gap-4">
+                    <div class="w-8 h-8 rounded-full bg-blue-600/20 text-blue-500 flex items-center justify-center font-black flex-shrink-0 border border-blue-500/30">2</div>
+                    <div>
+                        <p class="text-sm font-black uppercase tracking-widest">Copy Order Codes</p>
+                        <p class="text-[11px] text-slate-500 font-medium leading-relaxed mt-1">Open your bag and click <span class="text-blue-400 font-black">"Copy Order Codes"</span>.</p>
+                    </div>
+                </div>
+                <div class="flex gap-4">
+                    <div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-black flex-shrink-0 shadow-lg shadow-blue-600/40">3</div>
+                    <div>
+                        <p class="text-sm font-black uppercase tracking-widest">Send to us</p>
+                        <p class="text-[11px] text-slate-500 font-medium leading-relaxed mt-1">Paste your code in our DMs on Instagram or Discord!</p>
+                    </div>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <a href="https://www.instagram.com/jerseys.kit/" target="_blank" class="flex items-center justify-center gap-3 bg-[#e1306c] hover:opacity-90 py-3 rounded-xl transition-all active:scale-95 group">
+                    <i class="fab fa-instagram text-lg"></i>
+                    <span class="text-[10px] font-black uppercase tracking-widest">Instagram</span>
+                </a>
+                <a href="https://discord.gg/BVRSrJb5a2" target="_blank" class="flex items-center justify-center gap-3 bg-[#5865F2] hover:opacity-90 py-3 rounded-xl transition-all active:scale-95 group">
+                    <i class="fab fa-discord text-lg"></i>
+                    <span class="text-[10px] font-black uppercase tracking-widest">Discord</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const footballJerseys = [
+            { id: 101, club: "Arsenal", code: "#ARSH1", name: "Arsenal Home Kit", price: 649, league: "Premier League", category: "clubs", variant: "Home Kit", image: "https://i.postimg.cc/0KdytNvd/Arsenal-Home.png" },
+            { id: 102, club: "Arsenal", code: "#ARSH2", name: "Arsenal Home (Full Sleeves)", price: 649, league: "Premier League", category: "clubs", variant: "Home Edition", image: "https://i.postimg.cc/H84kSLmw/Arsenal-Home-Sleeves.png" },
+            { id: 103, club: "Arsenal", code: "#ARST1", name: "Arsenal Alternate Kit", price: 649, league: "Premier League", category: "clubs", variant: "Alternate Kit", image: "https://i.postimg.cc/2LFSH5Y4/Arsenal-Alternate.png" },
+            { id: 104, club: "Manchester City", code: "#MCIH1", name: "Man City Home Kit", price: 649, league: "Premier League", category: "clubs", variant: "Home Kit", image: "https://i.postimg.cc/ppRTmKQS/Manchester-City-Home.png" },
+            { id: 105, club: "Manchester City", code: "#MCIH2", name: "Man City Home (V2)", price: 649, league: "Premier League", category: "clubs", variant: "Home Edition", image: "https://i.postimg.cc/PPTxC1bR/Manchester-City-Home-2.png" },
+            { id: 106, club: "Manchester City", code: "#MCIA1", name: "Man City Away Kit", price: 649, league: "Premier League", category: "clubs", variant: "Away Kit", image: "https://i.postimg.cc/WhT3d0mf/Manchester-City-Away.png" },
+            { id: 107, club: "Manchester City", code: "#MCIT1", name: "Man City Alternate Kit", price: 649, league: "Premier League", category: "clubs", variant: "Alternate Kit", image: "https://i.postimg.cc/1fst8D0T/Manchester-City-Alternate.png" },
+            { id: 1, club: "Liverpool", code: "#LIVH1", name: "Liverpool Home Kit", price: 649, league: "Premier League", category: "clubs", variant: "Home Kit", image: "https://i.postimg.cc/PPTxC1b2/Liverpool-Home.png" },
+            { id: 3, club: "Liverpool", code: "#LIVA1", name: "Liverpool Away Kit", price: 649, league: "Premier League", category: "clubs", variant: "Away Kit", image: "https://i.postimg.cc/jLt5Dy6v/Liverpool-Away.png" },
+            { id: 108, club: "Liverpool", code: "#LIVA2", name: "Liverpool Away (V2)", price: 649, league: "Premier League", category: "clubs", variant: "Away Edition", image: "https://i.postimg.cc/zV8ByTwj/Liverpool-Away-2.png" },
+            { id: 109, club: "Liverpool", code: "#LIVT1", name: "Liverpool Alternate Kit", price: 649, league: "Premier League", category: "clubs", variant: "Alternate Kit", image: "https://i.postimg.cc/JGMnsj35/Liverpool-Alternte.png" },
+            { id: 110, club: "Manchester United", code: "#MUNT1", name: "Man United Alternate", price: 649, league: "Premier League", category: "clubs", variant: "Alternate Kit", image: "https://i.postimg.cc/ZC4RW6PG/Manchester-United-Alternate.png" },
+            { id: 111, club: "Manchester United", code: "#MUNP1", name: "Man United Pre-Match", price: 649, league: "Premier League", category: "clubs", variant: "Training Kit", image: "https://i.postimg.cc/rKMmD5CL/Manchester-United-Pre-Match-Training.png" },
+            { id: 112, club: "Chelsea", code: "#CHEH1", name: "Chelsea Home Kit", price: 649, league: "Premier League", category: "clubs", variant: "Home Kit", image: "https://i.postimg.cc/hQbtCGgW/Chelsea-Home.png" },
+            { id: 113, club: "Tottenham", code: "#TOTH1", name: "Tottenham Home Kit", price: 649, league: "Premier League", category: "clubs", variant: "Home Kit", image: "https://i.postimg.cc/ppCdzyqH/Tottenham-Hotspur-Home.png" },
+            { id: 114, club: "Tottenham", code: "#TOTA1", name: "Tottenham Away Kit", price: 649, league: "Premier League", category: "clubs", variant: "Away Kit", image: "https://i.postimg.cc/9rbfZzJj/Tottenham-Hotspur-Away.png" },
+            { id: 115, club: "Newcastle", code: "#NEWH1", name: "Newcastle Home Kit", price: 649, league: "Premier League", category: "clubs", variant: "Home Kit", image: "https://i.postimg.cc/w7gv1DcH/New-Castle-Home.png" },
+            { id: 15, club: "Barcelona", code: "#BARH1", name: "Barcelona Home Kit", price: 649, league: "La Liga", category: "clubs", variant: "Home Kit", image: "https://i.postimg.cc/tnt4rgbS/Barcelona-Home.png" },
+            { id: 116, club: "Barcelona", code: "#BARH2", name: "Barcelona Home (V2)", price: 649, league: "La Liga", category: "clubs", variant: "Home Edition", image: "https://i.postimg.cc/LgB8ysSx/Barcelona-Home-2.png" },
+            { id: 117, club: "Barcelona", code: "#BARH3", name: "Barcelona Home (V3)", price: 649, league: "La Liga", category: "clubs", variant: "Home Edition", image: "https://i.postimg.cc/T5q3kPx0/Barcelona-Home-3.png" },
+            { id: 17, club: "Barcelona", code: "#BARS1", name: "Barcelona X Coldplay", price: 649, league: "La Liga", category: "clubs", variant: "Special Edition", image: "https://i.postimg.cc/GTJmMpRg/Barcelona-X-Coldplay-2.png" },
+            { id: 118, club: "Barcelona", code: "#BARS2", name: "Barcelona Coldplay Away", price: 649, league: "La Liga", category: "clubs", variant: "Special Edition", image: "https://i.postimg.cc/FkgHPKvB/Barcelona-X-Coldplay-Away.png" },
+            { id: 18, club: "Real Madrid", code: "#RMDH1", name: "Real Madrid Home Kit", price: 649, league: "La Liga", category: "clubs", variant: "Home Kit", image: "https://i.postimg.cc/nCpzXqYL/Real-Madrid-Home.png" },
+            { id: 119, club: "Real Madrid", code: "#RMDT1", name: "Real Madrid Alternate", price: 649, league: "La Liga", category: "clubs", variant: "Alternate Kit", image: "https://i.postimg.cc/Vdm6JXBL/Real-Madrid-Alternate.png" },
+            { id: 120, club: "Bayern Munich", code: "#BAYT1", name: "Bayern Alternate Kit", price: 649, league: "Bundesliga", category: "clubs", variant: "Alternate Kit", image: "https://i.postimg.cc/QKkd6MDw/Bayern-Munich-Alternate.png" },
+            { id: 121, club: "Bayern Munich", code: "#BAYG1", name: "Bayern GK Kit", price: 649, league: "Bundesliga", category: "clubs", variant: "Goal Keeper", image: "https://i.postimg.cc/V0Bk7Nw3/Bayern-Munich-Goal-Keeper.png" },
+            { id: 122, club: "Dortmund", code: "#DORH1", name: "Dortmund Home Kit", price: 649, league: "Bundesliga", category: "clubs", variant: "Home Kit", image: "https://i.postimg.cc/dZmVW0vK/Dortmund-Home.png" },
+            { id: 123, club: "Juventus", code: "#JUVH1", name: "Juventus Home Kit", price: 649, league: "Serie A", category: "clubs", variant: "Home Kit", image: "https://i.postimg.cc/K4njc0TH/Juventus-Home.png" },
+            { id: 124, club: "Inter Milan", code: "#INTT1", name: "Inter Alternate Kit", price: 649, league: "Serie A", category: "clubs", variant: "Alternate Kit", image: "https://i.postimg.cc/pyDrVsjY/Inter-Milan-Alternate.png" },
+            { id: 125, club: "AS Roma", code: "#ROMT1", name: "AS Roma Alternate", price: 649, league: "Serie A", category: "clubs", variant: "Alternate Kit", image: "https://i.postimg.cc/JGxhZtPV/RS-Roma-Alternate.png" },
+            { id: 126, club: "Venezia", code: "#VENH1", name: "Venezia Home Kit", price: 649, league: "Serie A", category: "clubs", variant: "Home Kit", image: "https://i.postimg.cc/VdgNn5D1/Venzia-Home.png" },
+            { id: 201, club: "AC Milan", code: "#MILH1", name: "AC Milan Home Kit", price: 649, league: "Serie A", category: "clubs", variant: "Home Kit", image: "https://i.postimg.cc/85z1DkH2/AC-Milan-Home.png" },
+            { id: 202, club: "AC Milan", code: "#MILA1", name: "AC Milan Away Kit", price: 649, league: "Serie A", category: "clubs", variant: "Away Kit", image: "https://i.postimg.cc/Mpn13qgY/AC-Milan-Away.png" },
+            { id: 203, club: "AC Milan", code: "#MILT1", name: "AC Milan Alternate Kit", price: 649, league: "Serie A", category: "clubs", variant: "Alternate Kit", image: "https://i.postimg.cc/j2h2jZ5S/AC-Milan-Alternate.png" },
+            { id: 204, club: "AC Milan", code: "#MILX1", name: "AC Milan X Pleasures", price: 649, league: "Serie A", category: "clubs", variant: "Special Edition", image: "https://i.postimg.cc/L5n5N4fL/AC-Milan-X-Pleasures.png" },
+            { id: 127, club: "PSG", code: "#PSGH1", name: "PSG Home Kit", price: 649, league: "Ligue 1", category: "clubs", variant: "Home Kit", image: "https://i.postimg.cc/jLt5DyQs/PSG-Home.png" },
+            { id: 24, club: "Ajax", code: "#AJXT1", name: "Ajax Third Kit", price: 649, league: "Eredivisie", category: "clubs", variant: "Third Kit", image: "https://i.postimg.cc/fShbj9GC/Ajax-Alternate.png" },
+            { id: 25, club: "Al Nassr", code: "#ALNH1", name: "Al Nassr Home Kit", price: 649, league: "Saudi Pro League", category: "clubs", variant: "Home Kit", image: "https://i.postimg.cc/zH1fSgsS/Al-Nassar-Home.png" },
+            { id: 128, club: "Inter Miami", code: "#MIAH1", name: "Inter Miami Home Kit", price: 649, league: "MLS", category: "clubs", variant: "Home Kit", image: "https://i.postimg.cc/Yj102dF6/Inter-Miami-Home.png" },
+            { id: 129, club: "Inter Miami", code: "#MIAT1", name: "Inter Miami Alternate", price: 649, league: "MLS", category: "clubs", variant: "Alternate Kit", image: "https://i.postimg.cc/qg8qB1Kc/Inter-Miami-Alternate.png" },
+            { id: 29, club: "Argentina", code: "#ARGH1", name: "Argentina Home Kit", price: 649, league: "Nations", category: "nations", variant: "Home Kit", image: "https://i.postimg.cc/0KdytNvm/Argentina-Home.png" },
+            { id: 130, club: "England", code: "#ENGH1", name: "England Home Kit", price: 649, league: "Nations", category: "nations", variant: "Home Kit", image: "https://i.postimg.cc/JHczThm8/England-Home.png" },
+            { id: 131, club: "France", code: "#FRAH1", name: "France Home Kit", price: 649, league: "Nations", category: "nations", variant: "Home Kit", image: "https://i.postimg.cc/wRcjWBHH/France-Home.png" },
+            { id: 132, club: "France", code: "#FRAA1", name: "France Away Kit", price: 649, league: "Nations", category: "nations", variant: "Away Kit", image: "https://i.postimg.cc/3WgNrtGR/France-Away.png" },
+            { id: 133, club: "Germany", code: "#GERH1", name: "Germany Home Kit", price: 649, league: "Nations", category: "nations", variant: "Home Kit", image: "https://i.postimg.cc/z3nvDxhh/Germany-Home.png" },
+            { id: 134, club: "Germany", code: "#GERH2", name: "Germany Home (V2)", price: 649, league: "Nations", category: "nations", variant: "Home Edition", image: "https://i.postimg.cc/QVpCNf7T/Germany-Home(1).png" },
+            { id: 135, club: "Germany", code: "#GERA1", name: "Germany Away Kit", price: 649, league: "Nations", category: "nations", variant: "Away Kit", image: "https://i.postimg.cc/kDxGMTS2/Germany-Away.png" },
+            { id: 136, club: "Italy", code: "#ITAH1", name: "Italy Home Kit", price: 649, league: "Nations", category: "nations", variant: "Home Kit", image: "https://i.postimg.cc/8shckZvw/Italy-Home.png" },
+            { id: 137, club: "Italy", code: "#ITAA1", name: "Italy Away Kit", price: 649, league: "Nations", category: "nations", variant: "Away Kit", image: "https://i.postimg.cc/G9kt3XDx/Italy-Away.png" },
+            { id: 27, club: "Japan", code: "#JPNH1", name: "Japan Home Kit", price: 649, league: "Nations", category: "nations", variant: "Home Kit", image: "https://i.postimg.cc/14pXRvFC/Japan-Home.png" }
+        ];
+
+        // --- CRICKET DATA ---
+        const iplTeamNames = ["CSK", "Delhi Capitals", "LSG", "Mumbai Indians", "RCB", "KKR", "Gujarat Titans", "Punjab Kings", "Rajasthan Royals", "SRH"];
+
+        const cricketJerseys = [
+            // LSG DATA
+            { id: 501, club: "LSG", code: "#LSG-C", name: "LSG Collar Edition", price: 649, league: "LSG", category: "clubs", variant: "Collar", image: "https://i.postimg.cc/fbKC50Cv/lsg-collar.webp" },
+            { id: 502, club: "LSG", code: "#LSG-RN", name: "LSG Round Neck", price: 649, league: "LSG", category: "clubs", variant: "Round Neck", image: "https://i.postimg.cc/tg5kDVkv/lsg-round-neck.webp" },
+            { id: 503, club: "LSG", code: "#LSG-FS", name: "LSG Full Sleeve", price: 649, league: "LSG", category: "clubs", variant: "Full Sleeves", image: "https://i.postimg.cc/HL2z37z6/lsg-full-sleeve.webp" },
+            { id: 504, club: "LSG", code: "#LSG-SL", name: "LSG Sleeveless", price: 649, league: "LSG", category: "clubs", variant: "Sleeveless", image: "https://i.postimg.cc/d0B6nT6x/lsg-sleeveless.webp" },
+            { id: 505, club: "LSG", code: "#LSG-JK", name: "LSG Training Jacket", price: 649, league: "LSG", category: "clubs", variant: "Jacket", image: "https://i.postimg.cc/s2cmKZm6/lsg-jacket.webp" },
+            { id: 506, club: "LSG", code: "#LSG-VN", name: "LSG V-Neck", price: 649, league: "LSG", category: "clubs", variant: "V-Neck", image: "https://i.postimg.cc/VNRg4bg2/lsg-V-neck.webp" },
+            
+            // CSK DATA
+            { id: 701, club: "CSK", code: "#CSK-C", name: "CSK Collar Edition", price: 649, league: "CSK", category: "clubs", variant: "Collar", image: "https://i.postimg.cc/vBnWkgtd/csk-1.webp" },
+            { id: 702, club: "CSK", code: "#CSK-BL", name: "CSK Buttonless", price: 649, league: "CSK", category: "clubs", variant: "Buttonless", image: "https://i.postimg.cc/2yf4Dk03/cskbuttonless-1.webp" },
+            { id: 703, club: "CSK", code: "#CSK-FS", name: "CSK Full Sleeve", price: 649, league: "CSK", category: "clubs", variant: "Full Sleeves", image: "https://i.postimg.cc/qqX2BPF3/cskfullsleeve-1.webp" },
+            { id: 704, club: "CSK", code: "#CSK-SL", name: "CSK Sleeveless", price: 649, league: "CSK", category: "clubs", variant: "Sleeveless", image: "https://i.postimg.cc/6qLC6kPY/csksleeveless-1.webp" },
+            { id: 705, club: "CSK", code: "#CSK-JK", name: "CSK Training Jacket", price: 649, league: "CSK", category: "clubs", variant: "Jacket", image: "https://i.postimg.cc/D0d1f9NJ/cskjacket.webp" },
+            { id: 706, club: "CSK", code: "#CSK-EX", name: "CSK Exclusive Edition", price: 599, league: "CSK", category: "clubs", variant: "Special Edition", image: "https://i.postimg.cc/HnCQgY6x/cskexlusive599.webp" },
+
+            // DELHI CAPITALS DATA
+            { id: 801, club: "Delhi Capitals", code: "#DC-P", name: "DC Polo Edition", price: 649, league: "Delhi Capitals", category: "clubs", variant: "Polo", image: "https://i.postimg.cc/pXmn6nW4/delhi-capitals-polo.webp" },
+            { id: 802, club: "Delhi Capitals", code: "#DC-RN", name: "DC Round Neck", price: 649, league: "Delhi Capitals", category: "clubs", variant: "Round Neck", image: "https://i.postimg.cc/02zJBJkm/dc-round-neck.webp" },
+            { id: 803, club: "Delhi Capitals", code: "#DC-VN", name: "DC V-Neck Edition", price: 649, league: "Delhi Capitals", category: "clubs", variant: "V-Neck", image: "https://i.postimg.cc/X7tyS7qR/delhi-capitals-V-neck.webp" },
+            { id: 804, club: "Delhi Capitals", code: "#DC-FS", name: "DC Full Sleeve", price: 649, league: "Delhi Capitals", category: "clubs", variant: "Full Sleeves", image: "https://i.postimg.cc/sDMZNZj6/delhi-capitals-ful-sleeve.webp" },
+            { id: 805, club: "Delhi Capitals", code: "#DC-SL", name: "DC Sleeveless", price: 649, league: "Delhi Capitals", category: "clubs", variant: "Sleeveless", image: "https://i.postimg.cc/MKnjFj6s/delhi-capitals-sleeveless.webp" },
+            { id: 806, club: "Delhi Capitals", code: "#DC-JK", name: "DC Training Jacket", price: 649, league: "Delhi Capitals", category: "clubs", variant: "Jacket", image: "https://i.postimg.cc/DySbMbvx/delhi-capitals-jacket.webp" },
+
+            // GUJARAT TITANS DATA
+            { id: 901, club: "Gujarat Titans", code: "#GT-C", name: "GT Collar Edition", price: 649, league: "Gujarat Titans", category: "clubs", variant: "Collar", image: "https://i.postimg.cc/RZsC5ggh/gujarat-titans-collar.webp" },
+            { id: 902, club: "Gujarat Titans", code: "#GT-RN", name: "GT Round Neck", price: 649, league: "Gujarat Titans", category: "clubs", variant: "Round Neck", image: "https://i.postimg.cc/CxPMTccn/gujarat-titans-round-neck.webp" },
+            { id: 903, club: "Gujarat Titans", code: "#GT-VN", name: "GT V-Neck Edition", price: 649, league: "Gujarat Titans", category: "clubs", variant: "V-Neck", image: "https://i.postimg.cc/g2ScFggH/gujarat-titans-V-neck.webp" },
+            { id: 904, club: "Gujarat Titans", code: "#GT-FS", name: "GT Full Sleeve", price: 649, league: "Gujarat Titans", category: "clubs", variant: "Full Sleeves", image: "https://i.postimg.cc/P5rfRgQN/gujarat-titals-ful-sleeve.webp" },
+            { id: 905, club: "Gujarat Titans", code: "#GT-SL", name: "GT Sleeveless", price: 649, league: "Gujarat Titans", category: "clubs", variant: "Sleeveless", image: "https://i.postimg.cc/MpPZ299X/gujarat-titans-sleeveless.webp" },
+            { id: 906, club: "Gujarat Titans", code: "#GT-JK", name: "GT Training Jacket", price: 649, league: "Gujarat Titans", category: "clubs", variant: "Jacket", image: "https://i.postimg.cc/2ScjR006/gujarat-titans-jacket.webp" },
+        ];
+
+        // Fill remaining IPL slots with placeholders
+        let cricketId = 2000;
+        iplTeamNames.forEach(team => {
+            if (team === "LSG" || team === "CSK" || team === "Delhi Capitals" || team === "Gujarat Titans") return;
+            const short = team.substring(0, 3).toUpperCase();
+            const types = ["Collar", "Round Neck", "Full Sleeves", "Sleeveless", "Jacket"];
+            types.forEach(t => {
+                cricketJerseys.push({
+                    id: cricketId++,
+                    club: team,
+                    code: `#${short}-${t[0]}`,
+                    name: `${team} ${t}`,
+                    price: 649,
+                    league: team,
+                    category: "clubs",
+                    variant: t,
+                    image: `https://via.placeholder.com/400x500/1e293b/3b82f6?text=${team}+${t}`
+                });
+            });
+        });
+
+        const cricketNations = ["India", "Australia", "England", "South Africa", "Sri Lanka", "Pakistan", "New Zealand", "West Indies"];
+
+        let currentSport = 'football';
+        let cart = [];
+        let currentCategory = 'all';
+        let currentLeague = 'All';
+        let currentSearchQuery = '';
+        let currentViewedProduct = null;
+        let currentSelectedSize = null;
+        const availableSizes = ['S', 'M', 'L', 'XL', 'XXL'];
+
+        window.onload = () => { renderJerseys(); updateCart(); updateNavLabels(); };
+
+        function switchSport(sport) {
+            if (currentSport === sport) return;
+            currentSport = sport;
+            document.getElementById('nav-football').classList.toggle('active', sport === 'football');
+            document.getElementById('nav-football').classList.toggle('opacity-40', sport !== 'football');
+            document.getElementById('nav-cricket').classList.toggle('active', sport === 'cricket');
+            document.getElementById('nav-cricket').classList.toggle('opacity-40', sport !== 'cricket');
+            document.getElementById('logo-icon').className = sport === 'football' ? 'fas fa-futbol text-white text-xl transition-all' : 'fas fa-baseball-ball text-white text-xl transition-all';
+            updateNavLabels();
+            resetApp();
+        }
+
+        function updateNavLabels() {
+            const primaryLink = document.getElementById('nav-primary-link');
+            primaryLink.innerText = currentSport === 'cricket' ? "IPL" : "Clubs";
+        }
+
+        function resetApp() {
+            currentCategory = 'all'; currentLeague = 'All'; currentSearchQuery = '';
+            document.getElementById('search-input').value = '';
+            document.getElementById('league-nav').classList.add('hidden');
+            document.getElementById('page-title').innerText = currentSport === 'football' ? 'Football Catalogue' : 'Cricket Catalogue';
+            renderJerseys();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function navigate(cat) {
+            currentCategory = cat; currentLeague = 'All';
+            const leagueNav = document.getElementById('league-nav');
+            const scroll = document.getElementById('league-scroll');
+            let leagues = [];
+            if (currentSport === 'football') {
+                if (cat === 'clubs') leagues = ['All', 'Premier League', 'La Liga', 'Serie A', 'Bundesliga', 'Ligue 1', 'Saudi Pro League', 'MLS'];
+                else if (cat === 'nations') leagues = ['All', 'Nations'];
+            } else {
+                if (cat === 'clubs') leagues = ['All', ...iplTeamNames];
+                else if (cat === 'nations') leagues = ['All', ...cricketNations];
+            }
+            if (leagues.length > 0) {
+                leagueNav.classList.remove('hidden');
+                scroll.innerHTML = leagues.map(l => `<button onclick="filterLeague('${l}')" class="league-btn px-5 py-2 rounded-full text-[10px] font-black bg-slate-800 hover:bg-slate-700 uppercase tracking-widest whitespace-nowrap transition-all ${currentLeague === l ? 'active-tab' : ''}">${l}</button>`).join('');
+            } else leagueNav.classList.add('hidden');
+            
+            if (cat === 'clubs') document.getElementById('page-title').innerText = currentSport === 'football' ? 'Club Kits' : 'IPL Teams';
+            else if (cat === 'nations') document.getElementById('page-title').innerText = 'National Teams';
+            renderJerseys();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function filterLeague(league) {
+            currentLeague = league;
+            document.querySelectorAll('.league-btn').forEach(btn => btn.classList.toggle('active-tab', btn.innerText === league));
+            renderJerseys();
+        }
+
+        function handleSearch() { currentSearchQuery = document.getElementById('search-input').value; renderJerseys(); }
+
+        function renderJerseys() {
+            const container = document.getElementById('jersey-container');
+            const dataSet = currentSport === 'football' ? footballJerseys : cricketJerseys;
+            let filtered = dataSet;
+            if (currentCategory !== 'all') filtered = filtered.filter(j => j.category === currentCategory);
+            if (currentLeague !== 'All') {
+                if (currentSport === 'football') filtered = filtered.filter(j => j.league === currentLeague);
+                else filtered = filtered.filter(j => j.club === currentLeague); 
+            }
+            if (currentSearchQuery) {
+                const q = currentSearchQuery.toLowerCase();
+                filtered = filtered.filter(j => (j.name.toLowerCase().includes(q) || j.club.toLowerCase().includes(q)));
+            }
+
+            const groups = filtered.reduce((acc, item) => {
+                const key = item.club;
+                if (!acc[key]) acc[key] = [];
+                acc[key].push(item);
+                return acc;
+            }, {});
+
+            const clubList = Object.keys(groups);
+            if (clubList.length === 0) {
+                container.innerHTML = `<p class="text-center py-20 text-slate-500 uppercase text-[10px] tracking-widest font-black">No matching items found.</p>`;
+                return;
+            }
+
+            container.innerHTML = clubList.map(clubName => `
+                <div class="fade-in-up">
+                    <h2 class="club-heading">${clubName}</h2>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-8">
+                        ${groups[clubName].map(j => `
+                            <div class="jersey-card group bg-slate-900/50 border border-white/5 rounded-3xl overflow-hidden cursor-pointer" onclick="openProductModal(${j.id})">
+                                <div class="aspect-[4/5] relative ${currentSport === 'cricket' ? 'bg-white p-4' : 'bg-slate-800'} flex items-center justify-center overflow-hidden">
+                                    <img src="${j.image}" alt="${j.name}" class="w-full h-full ${currentSport === 'cricket' ? 'object-contain drop-shadow-md' : 'object-cover'} transition-transform duration-500 group-hover:scale-110" onerror="this.src='https://via.placeholder.com/400x500/1e293b/475569?text=${j.code}'">
+                                </div>
+                                <div class="p-5 border-t border-white/5">
+                                    <h4 class="text-[9px] font-black uppercase text-blue-500 mb-1 tracking-widest">${j.variant}</h4>
+                                    <p class="text-xs font-black text-white truncate mb-2">${j.name}</p>
+                                    <div class="flex justify-between items-center">
+                                        <p class="text-white font-black text-sm">₹${j.price}</p>
+                                        <span class="text-[9px] font-mono text-slate-500">${j.code}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>`).join('');
+        }
+
+        function openProductModal(id) {
+            const dataSet = [...footballJerseys, ...cricketJerseys];
+            currentViewedProduct = dataSet.find(j => j.id === id);
+            currentSelectedSize = null;
+            renderProductModal();
+            document.getElementById('product-modal').classList.add('modal-active');
+        }
+        function closeProductModal() { document.getElementById('product-modal').classList.remove('modal-active'); }
+        function openInfoModal() { document.getElementById('info-modal').classList.add('modal-active'); }
+        function closeInfoModal() { document.getElementById('info-modal').classList.remove('modal-active'); }
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.innerHTML = message; toast.className = "show";
+            setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 2500);
+        }
+        function toggleCart() { document.getElementById('cart-sidebar').classList.toggle('translate-x-full'); }
+
+        function renderProductModal() {
+            const item = currentViewedProduct; if(!item) return;
+            const container = document.getElementById('product-modal-content');
+            const cartItem = currentSelectedSize ? cart.find(c => c.cartId === `${item.id}-${currentSelectedSize}`) : null;
+            const quantity = cartItem ? cartItem.quantity : 0;
+            
+            const isCricket = currentSport === 'cricket';
+            const imgBgClass = isCricket ? 'bg-white p-8' : 'bg-slate-950';
+            const imgFitClass = isCricket ? 'object-contain drop-shadow-xl' : 'object-cover';
+
+            container.innerHTML = `
+                <div class="flex flex-col md:flex-row h-full max-h-[90vh]">
+                    <div class="w-full md:w-1/2 ${imgBgClass} flex items-center justify-center relative overflow-hidden h-[350px] md:h-auto">
+                        <img src="${item.image}" class="w-full h-full ${imgFitClass}">
+                    </div>
+                    <div class="w-full md:w-1/2 p-6 md:p-10 flex flex-col justify-center bg-slate-900">
+                        <div class="mb-auto">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <h4 class="text-[10px] font-black uppercase text-blue-500 tracking-[0.2em] mb-1">${item.variant}</h4>
+                                    <h3 class="text-2xl md:text-3xl font-black text-white uppercase tracking-tighter leading-none">${item.name}</h3>
+                                </div>
+                                <button onclick="closeProductModal()" class="text-slate-500 hover:text-white transition-colors"><i class="fas fa-times text-xl"></i></button>
+                            </div>
+                            <p class="text-2xl font-black text-white mb-8">₹${item.price}</p>
+                            <div class="mb-10">
+                                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Select Size</p>
+                                <div class="flex flex-wrap gap-2">
+                                    ${availableSizes.map(size => `<button onclick="selectSize('${size}')" class="w-12 h-12 flex items-center justify-center rounded-xl border-2 font-black transition-all ${currentSelectedSize === size ? 'bg-blue-600 border-blue-600 text-white shadow-lg shadow-blue-500/30' : 'border-white/5 text-slate-400 hover:border-white/20'}">${size}</button>`).join('')}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-3 mt-4">
+                            ${quantity > 0 ? `<div class="flex items-center gap-4 bg-slate-800 rounded-2xl p-1 border border-white/10"><button onclick="adjustQuantity(-1)" class="w-12 h-12 flex items-center justify-center bg-slate-700 hover:bg-slate-600 rounded-xl text-white active:scale-90">-</button><div class="flex-grow text-center"><p class="text-lg font-black text-white">${quantity}</p></div><button onclick="adjustQuantity(1)" class="w-12 h-12 flex items-center justify-center bg-blue-600 hover:bg-blue-500 rounded-xl text-white active:scale-90">+</button></div>` 
+                            : `<button onclick="addToBag()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-black py-4 rounded-2xl transition-all active:scale-95 uppercase tracking-widest text-xs shadow-xl shadow-blue-600/20">Add to Bag</button>`}
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function selectSize(size) { currentSelectedSize = size; renderProductModal(); }
+        function adjustQuantity(change, specificCartId = null) {
+            const cartId = specificCartId || `${currentViewedProduct.id}-${currentSelectedSize}`;
+            const existing = cart.find(c => c.cartId === cartId);
+            if (existing) {
+                existing.quantity += change;
+                if (existing.quantity <= 0) cart = cart.filter(c => c.cartId !== cartId);
+            }
+            updateCart(); if (currentViewedProduct) renderProductModal();
+        }
+        function addToBag() {
+            if (!currentSelectedSize) { showToast("Please select a size"); return; }
+            const item = currentViewedProduct;
+            const cartId = `${item.id}-${currentSelectedSize}`;
+            const existing = cart.find(c => c.cartId === cartId);
+            if (existing) existing.quantity++;
+            else cart.push({ ...item, size: currentSelectedSize, quantity: 1, cartId });
+            updateCart(); renderProductModal(); showToast('Added to bag!');
+        }
+
+        function updateCart() {
+            const container = document.getElementById('cart-items');
+            const totalEl = document.getElementById('cart-total');
+            const count = document.getElementById('cart-count');
+            const footer = document.getElementById('cart-footer');
+            const codesDiv = document.getElementById('combined-codes');
+            count.innerText = cart.reduce((s, i) => s + i.quantity, 0);
+            if (cart.length === 0) {
+                container.innerHTML = '<p class="text-slate-600 text-center py-20 text-[10px] uppercase tracking-widest font-black">Bag is empty</p>';
+                footer.classList.add('hidden');
+            } else {
+                footer.classList.remove('hidden');
+                container.innerHTML = cart.map(item => `
+                    <div class="flex items-center gap-4 bg-slate-900 border border-white/5 p-4 rounded-2xl">
+                        <img src="${item.image}" class="w-12 h-14 object-cover rounded-lg" onerror="this.src='https://via.placeholder.com/100x120/1e293b/475569?text=IMG'">
+                        <div class="flex-grow min-w-0">
+                            <h5 class="text-[10px] font-black text-white uppercase truncate">${item.name}</h5>
+                            <p class="text-[9px] font-black text-blue-500 uppercase mt-1">Size: ${item.size}</p>
+                            <div class="flex items-center gap-3 mt-2 bg-slate-800/50 w-fit rounded-lg p-1">
+                                <button onclick="adjustQuantity(-1, '${item.cartId}')" class="w-6 h-6 text-white">-</button>
+                                <span class="text-xs font-black text-white">${item.quantity}</span>
+                                <button onclick="adjustQuantity(1, '${item.cartId}')" class="w-6 h-6 text-white">+</button>
+                            </div>
+                        </div>
+                    </div>`).join('');
+                totalEl.innerText = `₹${cart.reduce((s, i) => s + (i.price * i.quantity), 0)}`;
+                codesDiv.innerText = cart.map(i => `${i.code}-${i.size} (x${i.quantity})`).join(', ');
+            }
+        }
+
+        function copyOrderCodes() {
+            if (cart.length === 0) return;
+            const codes = cart.map(i => `${i.code}-${i.size} (x${i.quantity})`).join(', ');
+            const total = cart.reduce((s, i) => s + (i.price * i.quantity), 0);
+            const textToCopy = `ORDER:\n${codes}\nTotal: ₹${total}`;
+            const textArea = document.createElement("textarea"); textArea.value = textToCopy; document.body.appendChild(textArea); textArea.select(); document.execCommand('copy'); document.body.removeChild(textArea);
+            showToast('Summary copied!');
+        }
+    </script>
+</body>
+</html>
